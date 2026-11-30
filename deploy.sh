@@ -84,12 +84,17 @@ mkdir -p storage/app/private/products storage/app/public storage/framework/{cach
 chmod -R u+rwX storage bootstrap/cache
 
 # d) Dependências, banco e caches
-composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+# A Hostinger desativa proc_open/exec/symlink no PHP. O Composer instala os pacotes
+# (extração interna de zip), mas não consegue executar os scripts pós-instalação;
+# por isso --no-scripts + package:discover executado diretamente.
+composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts
+php artisan package:discover --ansi
 php artisan migrate --force
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-[[ -L public/storage ]] || php artisan storage:link
+# Equivalente a "php artisan storage:link" (a função symlink() do PHP está desativada).
+[[ -L public/storage ]] || ln -s ../storage/app/public public/storage
 
 # e) 1º deploy: public_html passa a ser um link para laravel/public
 cd ~/"$DOMAIN_DIR"
