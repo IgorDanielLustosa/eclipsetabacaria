@@ -52,13 +52,26 @@ MAIL_MAILER=smtp
 MAIL_SCHEME=smtps
 MAIL_HOST=smtp.hostinger.com
 MAIL_PORT=465
-MAIL_USERNAME=nao-responda@eclipsetabacaria.com.br
-MAIL_PASSWORD='senha-da-caixa'
+SMTP_USER=nao-responda@eclipsetabacaria.com.br
+SMTP_PASS='senha-da-caixa'
 MAIL_FROM_ADDRESS=nao-responda@eclipsetabacaria.com.br
-MAIL_FROM_NAME="ECLIPSE Tabacaria"
+MAIL_FROM_NAME="Eclipse Tabacaria"
+STORE_NOTIFY_EMAIL=            # opcional: cópia dos novos pedidos e mensagens
 ```
 
-Depois rode `php artisan config:cache`. Os e-mails são enviados na própria requisição, sem precisar de worker de fila.
+Depois rode `php artisan config:cache`.
+
+**E-mails automáticos** (template com a identidade da ECLIPSE, `resources/views/emails/message.blade.php`):
+
+| Quando | Para quem |
+|---|---|
+| Cadastro | Cliente: link de confirmação do e-mail |
+| Cadastro com e-mail já existente | Dono do e-mail: aviso (sem revelar a terceiros que a conta existe) |
+| Esqueci minha senha | Cliente: link de redefinição (uso único) |
+| Pedido feito (pelo site ou pela equipe) | Cliente: "Recebemos seu pedido #N" com itens, total e link de acompanhamento + cópia para `STORE_NOTIFY_EMAIL` |
+| Formulário de contato | Remetente: confirmação com cópia da mensagem + cópia para `STORE_NOTIFY_EMAIL` (responder vai direto ao cliente) |
+
+Os e-mails de pedido e de contato são enviados **depois** que a página responde ao cliente: falha ou lentidão do SMTP nunca travam o site. Toda falha fica em `storage/logs/laravel-AAAA-MM-DD.log` como `mail.failed` (sem conteúdo nem destinatário em claro).
 
 ## Tarefas agendadas (cron)
 

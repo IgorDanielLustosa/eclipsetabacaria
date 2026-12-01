@@ -6,6 +6,7 @@ use App\Enums\AccountStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\SafeMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -50,7 +51,7 @@ class EmailVerificationController extends Controller
         $data = $request->validate(['email' => ['required', 'email', 'max:255']]);
         $user = User::query()->where('email', mb_strtolower(trim($data['email'])))->first();
         if ($user && ! $user->hasVerifiedEmail() && $user->status === AccountStatus::PendingVerification) {
-            $user->sendEmailVerificationNotification();
+            SafeMail::run(fn () => $user->sendEmailVerificationNotification(), 'verify_email_resend');
         }
 
         return back()->with('success', self::RESENT); // mesma resposta sempre (sem enumeração)

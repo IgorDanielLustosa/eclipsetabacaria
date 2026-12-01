@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use Illuminate\Notifications\Messages\MailMessage;
+use App\Mail\EclipseMail;
 use Illuminate\Notifications\Notification;
 
 /**
@@ -16,12 +16,15 @@ class RegistrationAttempt extends Notification
         return ['mail'];
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(object $notifiable): EclipseMail
     {
-        return (new MailMessage)
-            ->subject('Tentativa de cadastro com seu e-mail — ECLIPSE')
-            ->line('Alguém tentou criar uma conta na ECLIPSE usando este e-mail, que já está cadastrado.')
-            ->action('Entrar na minha conta', route('login'))
-            ->line('Se esqueceu a senha, use a opção "Esqueci minha senha" na tela de login. Se não foi você, ignore esta mensagem.');
+        return (new EclipseMail(
+            subjectLine: 'Tentativa de cadastro com seu e-mail — ECLIPSE',
+            title: 'Este e-mail já tem cadastro',
+            lines: ['Alguém tentou criar uma conta na ECLIPSE usando este e-mail, que já está cadastrado.'],
+            actionText: 'Entrar na minha conta',
+            actionUrl: route('login'),
+            outro: ['Se esqueceu a senha, use "Esqueci minha senha" na tela de login. Se não foi você, ignore esta mensagem.'],
+        ))->to($notifiable->email);
     }
 }

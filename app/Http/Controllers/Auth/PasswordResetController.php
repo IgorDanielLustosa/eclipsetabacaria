@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\SafeMail;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class PasswordResetController extends Controller
     {
         $data = $request->validate(['email' => ['required', 'email', 'max:255']]);
         $email = mb_strtolower(trim($data['email']));
-        $status = Password::sendResetLink(['email' => $email]);
+        $status = SafeMail::run(fn () => Password::sendResetLink(['email' => $email]), 'password_reset');
         $user = User::query()->where('email', $email)->first();
         $this->audit->log('auth.password_reset_requested', 'auth', ['user' => null, 'entity_type' => $user ? 'User' : null,
             'entity_id' => $user?->id, 'result' => $status === Password::RESET_LINK_SENT ? 'success' : 'failure',

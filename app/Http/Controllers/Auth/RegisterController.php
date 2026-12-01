@@ -11,6 +11,7 @@ use App\Notifications\RegistrationAttempt;
 use App\Rules\Adult;
 use App\Services\AuditLogger;
 use App\Support\Age;
+use App\Support\SafeMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -38,7 +39,7 @@ class RegisterController extends Controller
 
         // Anti-enumeração: mesma resposta para e-mail novo ou já cadastrado.
         if ($existing = User::query()->where('email', $data['email'])->first()) {
-            $existing->notify(new RegistrationAttempt);
+            SafeMail::run(fn () => $existing->notify(new RegistrationAttempt), 'registration_attempt');
             $audit->log('auth.register_duplicate', 'auth', ['user' => null, 'entity' => $existing, 'result' => 'failure']);
 
             return redirect()->route('login')->with('success', self::SUCCESS);
@@ -61,7 +62,7 @@ class RegisterController extends Controller
 
         $audit->log('auth.registered', 'auth', ['user' => $user, 'entity' => $user,
             'new' => ['name' => $user->name, 'email' => $user->email, 'status' => $user->status->value, 'role' => 'customer']]);
-        $user->sendEmailVerificationNotification();
+        SafeMail::run(fn () => $user->sendEmailVerificationNotification(), 'verify_email');
 
         // Não inicia sessão: o login só é possível após confirmar o e-mail.
         return redirect()->route('login')->with('success', self::SUCCESS);

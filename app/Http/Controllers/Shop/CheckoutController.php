@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DeliveryZone;
 use App\Models\Store;
 use App\Services\CartService;
+use App\Services\Notifier;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,6 +55,7 @@ class CheckoutController extends Controller
         ]);
         // user_id, preços, taxas e totais NÃO são aceitos do navegador: o serviço usa o usuário autenticado.
         $order = $this->orders->placeFromCart($request->user(), $data);
+        app(Notifier::class)->orderPlaced($order); // enviado após a resposta; falha só gera log
 
         return redirect()->route('orders.show', $order)->with('success', "Pedido #{$order->id} enviado! Acompanhe o status por aqui.");
     }

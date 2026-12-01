@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\CartService;
+use App\Services\Notifier;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -169,6 +170,8 @@ class OrderController extends AdminController
 
             return $order;
         });
+
+        app(Notifier::class)->orderPlaced($order);
 
         return redirect()->route('admin.orders.show', $order)->with('success', "Pedido #{$order->id} registrado.");
     }
