@@ -17,7 +17,7 @@ class EnsureStaff
         $user = $request->user();
         abort_unless($user && $user->isStaff(), 403, 'Área restrita à equipe.');
 
-        if ($user->isSuperAdmin() && ! $user->hasMfa()) {
+        if (config('security.require_admin_mfa') && $user->isSuperAdmin() && ! $user->hasMfa()) {
             return redirect()->route('mfa.setup')->with('error', 'Configure a verificação em duas etapas para acessar o painel.');
         }
         if ($user->hasMfa() && $request->session()->get('mfa_passed') !== $user->id) {

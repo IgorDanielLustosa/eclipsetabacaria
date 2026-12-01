@@ -106,7 +106,7 @@ class MfaController extends Controller
     {
         $user = $request->user();
         $request->validate(['password' => ['required', 'current_password']]);
-        if ($user->isSuperAdmin()) {
+        if (config('security.require_admin_mfa') && $user->isSuperAdmin()) {
             throw ValidationException::withMessages(['password' => 'A verificação em duas etapas é obrigatória para o Super Administrador.']);
         }
         $user->forceFill(['mfa_secret' => null, 'mfa_recovery_codes' => null, 'mfa_enabled_at' => null])->save();

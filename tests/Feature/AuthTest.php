@@ -113,6 +113,7 @@ class AuthTest extends TestCase
 
     public function test_super_admin_must_configure_and_pass_mfa(): void
     {
+        config(['security.require_admin_mfa' => true]);
         $admin = $this->staff('super_admin');
         $this->actingAs($admin)->get('/admin')->assertRedirect('/conta/2fa');
 
@@ -141,5 +142,12 @@ class AuthTest extends TestCase
         $this->assertTrue($user->isSuperAdmin());
         $this->assertTrue($user->isActive());
         $this->assertDatabaseHas('audit_logs', ['action' => 'users.super_admin_provisioned', 'critical' => true]);
+    }
+
+    public function test_admin_mfa_requirement_can_be_disabled_for_testing_phase(): void
+    {
+        config(['security.require_admin_mfa' => false]);
+        $admin = $this->staff('super_admin');
+        $this->actingAs($admin)->get('/admin')->assertOk();
     }
 }
