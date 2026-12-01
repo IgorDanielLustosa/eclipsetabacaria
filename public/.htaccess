@@ -45,4 +45,7 @@
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
     Header always set X-Content-Type-Options "nosniff"
+    # Não revela a versão do PHP
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
 </IfModule>
