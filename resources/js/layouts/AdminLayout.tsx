@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from "@inertiajs/react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
-  BarChart3, ChefHat, ClipboardList, FileSearch, Home, KeyRound, LogOut, Mail, Map, Menu, Package, Settings, ShieldCheck,
+  BarChart3, ClipboardList, ListOrdered, FileSearch, Home, KeyRound, LogOut, Mail, Map, Menu, Package, Settings, ShieldCheck,
   Store as StoreIcon, Tag, Truck, User, Users, X,
 } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
@@ -17,7 +17,7 @@ import type { SharedProps } from "@/types";
 const NAV = [
   { href: "/admin", label: "Visão geral", icon: Home, perms: [] as string[] },
   { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList, perms: ["orders.view"] },
-  { href: "/admin/cozinha", label: "Cozinha", icon: ChefHat, perms: ["kitchen.view"] },
+  { href: "/admin/cozinha", label: "Fila de pedidos", icon: ListOrdered, perms: ["kitchen.view"] },
   { href: "/admin/entregas", label: "Entregas", icon: Truck, perms: ["deliveries.view"] },
   { href: "/admin/produtos", label: "Produtos", icon: Package, perms: ["products.view"] },
   { href: "/admin/cupons", label: "Cupons", icon: Tag, perms: ["coupons.view"] },

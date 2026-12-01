@@ -10,7 +10,7 @@ export default function Kitchen({ orders }: { orders: OrderView[] }) {
   usePoll(20000, { only: ["orders"] });
   return (
     <>
-      <PageTitle title="Cozinha — fila de produção" />
+      <PageTitle title="Produtos — fila de pedidos" />
       {orders.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {orders.map((o) => (

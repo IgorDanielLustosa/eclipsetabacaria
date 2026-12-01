@@ -7,7 +7,7 @@ const CARDS: Record<string, { label: string; href?: string; money?: boolean }> =
   orders_open: { label: "Pedidos em andamento", href: "/admin/pedidos" },
   orders_today: { label: "Pedidos hoje", href: "/admin/pedidos" },
   revenue_today: { label: "Faturamento hoje", money: true, href: "/admin/relatorios" },
-  kitchen_queue: { label: "Fila da cozinha", href: "/admin/cozinha" },
+  kitchen_queue: { label: "Fila de pedidos", href: "/admin/cozinha" },
   my_deliveries: { label: "Minhas entregas abertas", href: "/admin/entregas" },
   products: { label: "Produtos cadastrados", href: "/admin/produtos" },
   low_stock: { label: "Estoque baixo (≤ 3)", href: "/admin/produtos" },

@@ -20,7 +20,7 @@ class KitchenController extends AdminController
             ->with('items')->oldest()->limit(100)->get()
             ->map(fn (Order $o) => (new OrderResource($o))->forKitchen()->resolve());
 
-        return $this->page('Admin/Kitchen', ['orders' => $orders], 'Cozinha');
+        return $this->page('Admin/Kitchen', ['orders' => $orders], 'Fila de pedidos');
     }
 
     public function update(Request $request, Order $order, OrderService $service): RedirectResponse
