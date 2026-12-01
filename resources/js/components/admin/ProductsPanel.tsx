@@ -70,11 +70,6 @@ export function ProductsPanel({ products, cats, abilities }: { products: AdminPr
 
   return (
     <Panel title="Produtos" action={abilities.create && <Button variant="gold" size="sm" onClick={() => setDraft({ ...empty })}><Plus /> Novo produto</Button>}>
-      <p className="mb-5 rounded-xl border border-gold/30 bg-gold/5 p-4 text-xs text-muted-foreground">
-        Cadastre somente acessórios e produtos cuja venda e divulgação on-line sejam permitidas. Não cadastre produtos fumígenos
-        derivados do tabaco nem cigarros eletrônicos. Produtos com classificação jurídica pendente ou reprovada não podem ser publicados —
-        a regra é aplicada no servidor e no banco de dados. O catálogo só é visível para clientes 18+ verificados e logados.
-      </p>
       <ul className="divide-y divide-border">
         {products.map((p) => (
           <li key={p.id} className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 py-3">
