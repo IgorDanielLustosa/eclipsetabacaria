@@ -12,7 +12,7 @@ import { BUSINESS, useSettings } from "@/lib/site";
 import type { Category, ProductCardData } from "@/types";
 
 const PILLARS = [
-  { icon: Crown, title: "Curadoria", text: "Acessórios escolhidos com critério, qualidade e acabamento." },
+  { icon: Crown, title: "Produtos", text: "Melhores produtos escolhidos com critério e qualidade." },
   {
     icon: ShieldCheck,
     title: "Responsabilidade",
