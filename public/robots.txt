@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /auth
+Disallow: /catalogo
+Disallow: /carrinho
+Disallow: /finalizar
+Disallow: /meus-pedidos
+Disallow: /conta
+Disallow: /media/
+Disallow: /entrar
+Disallow: /cadastro

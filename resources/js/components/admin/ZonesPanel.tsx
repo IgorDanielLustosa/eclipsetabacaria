@@ -12,11 +12,11 @@ export function ZonesPanel({ zones }: { zones: DeliveryZone[] }) {
   const [f, setF] = useState(blank);
 
   function add() {
-    submit("post", "/admin/zones", f, ["zones"], { onSuccess: () => setF(blank) });
+    submit("post", "/admin/regioes", f, { onSuccess: () => setF(blank) });
   }
   function patch(z: DeliveryZone, p: Partial<Record<keyof DeliveryZone, unknown>>) {
     const row = { name: z.name, fee: z.fee ?? "", eta: z.eta ?? "", notes: z.notes ?? "", active: z.active ?? true };
-    submit("put", `/admin/zones/${z.id}`, { ...row, ...p }, ["zones"]);
+    submit("put", `/admin/regioes/${z.id}`, { ...row, ...p });
   }
 
   return (
@@ -46,7 +46,7 @@ export function ZonesPanel({ zones }: { zones: DeliveryZone[] }) {
               <Switch checked={!!z.active} onCheckedChange={(v) => patch(z, { active: v })} /> Ativo
             </label>
             <Button variant="ghost" size="icon" aria-label="Excluir"
-              onClick={() => destroy(`/admin/zones/${z.id}`, "Excluir esta região?", ["zones"])}>
+              onClick={() => destroy(`/admin/regioes/${z.id}`, "Excluir esta região?")}>
               <Trash2 />
             </Button>
           </li>

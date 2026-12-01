@@ -10,7 +10,7 @@ class CategoryRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can('staff');
+        return (bool) $this->user()?->isStaff(); // permissão por loja verificada no controller
     }
 
     protected function prepareForValidation(): void

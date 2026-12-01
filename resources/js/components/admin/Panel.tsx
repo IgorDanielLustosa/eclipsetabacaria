@@ -15,36 +15,45 @@ export function Panel({ title, children, action }: { title: string; children: Re
 }
 
 type Method = "post" | "put" | "patch" | "delete";
+type Callbacks = { onSuccess?: () => void; onFinish?: () => void };
+
+/** Pede a senha (diálogo global do painel) e reexecuta a operação crítica. */
+export function requestReauth(retry: (password: string) => void) {
+  window.dispatchEvent(new CustomEvent("eclipse:reauth", { detail: retry }));
+}
+
+function withPassword(data: Record<string, unknown> | FormData, password: string) {
+  if (data instanceof FormData) {
+    data.set("confirm_password", password);
+    return data;
+  }
+  return { ...data, confirm_password: password };
+}
 
 /**
- * Envia uma ação ao servidor e recarrega apenas as props informadas.
- * Erros de validação do Laravel são exibidos como toast.
+ * Envia uma ação ao servidor. Erros de validação viram toast; se o servidor exigir
+ * reautenticação (confirm_password), o diálogo de senha é aberto e a ação é repetida.
  */
-export function submit(
-  method: Method,
-  url: string,
-  data: Record<string, unknown> | FormData = {},
-  only: string[] = [],
-  callbacks: { onSuccess?: () => void; onFinish?: () => void } = {},
-) {
+export function submit(method: Method, url: string, data: Record<string, unknown> | FormData = {}, callbacks: Callbacks = {}) {
   router.visit(url, {
     method,
     data: data as Record<string, never>,
     preserveScroll: true,
     preserveState: true,
-    only: [...only, "flash", "errors", "unread"],
-    onError: (errors) => toast.error(Object.values(errors)[0] ?? "Erro inesperado."),
+    onError: (errors) => {
+      if (errors.confirm_password) {
+        if (errors.confirm_password !== "Confirme sua senha para continuar.") toast.error(errors.confirm_password);
+        requestReauth((pwd) => submit(method, url, withPassword(data, pwd), callbacks));
+        return;
+      }
+      toast.error(Object.values(errors)[0] ?? "Erro inesperado.");
+    },
     onSuccess: () => callbacks.onSuccess?.(),
     onFinish: () => callbacks.onFinish?.(),
   });
 }
 
-export function destroy(url: string, confirmText: string, only: string[]) {
+export function destroy(url: string, confirmText: string) {
   if (!confirm(confirmText)) return;
-  router.delete(url, {
-    preserveScroll: true,
-    preserveState: true,
-    only: [...only, "flash", "errors", "unread"],
-    onError: (errors) => toast.error(Object.values(errors)[0] ?? "Erro inesperado."),
-  });
+  submit("delete", url);
 }

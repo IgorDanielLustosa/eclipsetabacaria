@@ -1,15 +1,14 @@
 import { Link } from "@inertiajs/react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { Clock, Crown, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { Clock, Crown, Lock, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EclipseHero } from "@/components/site/EclipseHero";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionTitle } from "@/components/site/SectionTitle";
 import { GlowCard } from "@/components/site/GlowCard";
-import { ProductCard } from "@/components/site/ProductCard";
 import { AddressBlock, HoursList } from "@/components/site/BusinessInfo";
 import { BUSINESS, useSettings } from "@/lib/site";
-import type { Category, ProductCardData } from "@/types";
+import { useAuth } from "@/lib/auth";
 
 const PILLARS = [
   { icon: Crown, title: "Produtos", text: "Melhores produtos escolhidos com critério e qualidade." },
@@ -21,13 +20,13 @@ const PILLARS = [
   { icon: Sparkles, title: "Experiência", text: "Um ambiente pensado para receber bem, com atenção a cada detalhe." },
 ];
 
-export default function Home({ featured, categories }: { featured: ProductCardData[]; categories: Category[] }) {
+export default function Home() {
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const yText = useTransform(scrollY, [0, 600], [0, reduce ? 0 : 90]);
   const yOrb = useTransform(scrollY, [0, 600], [0, reduce ? 0 : -60]);
   const s = useSettings();
-  const catName = (id: string | null) => categories.find((c) => c.id === id)?.name;
+  const user = useAuth();
 
   return (
     <>
@@ -69,7 +68,7 @@ export default function Home({ featured, categories }: { featured: ProductCardDa
               className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start"
             >
               <Button asChild variant="gold" size="lg">
-                <Link href="/produtos">Ver acessórios</Link>
+                <Link href={user?.eligible ? "/catalogo" : "/cadastro"}>{user?.eligible ? "Ver catálogo" : "Criar conta"}</Link>
               </Button>
               <Button asChild variant="goldOutline" size="lg">
                 <Link href="/atendimento">Atendimento</Link>
@@ -120,20 +119,25 @@ export default function Home({ featured, categories }: { featured: ProductCardDa
 
       <section className="px-5 py-24">
         <div className="mx-auto max-w-7xl">
-          <SectionTitle eyebrow="Destaques" title="Acessórios selecionados" />
-          {featured.length ? (
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map((p, i) => (
-                <Reveal key={p.id} delay={i * 0.1}>
-                  <ProductCard p={p} category={catName(p.category_id)} />
-                </Reveal>
-              ))}
+          <Reveal className="glass mx-auto max-w-3xl rounded-3xl border border-gold/30 p-8 text-center shadow-glow sm:p-12">
+            <Lock className="mx-auto h-8 w-8 text-gold" />
+            <p className="eyebrow mt-5">Catálogo exclusivo</p>
+            <h2 className="mt-4 text-3xl text-gold-gradient sm:text-4xl">Produtos e preços para clientes cadastrados</h2>
+            <p className="mx-auto mt-5 max-w-xl text-muted-foreground">
+              Nosso catálogo, preços e pedidos com entrega ou retirada ficam disponíveis apenas para clientes maiores de 18 anos,
+              com cadastro e e-mail confirmados.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              {user?.eligible ? (
+                <Button asChild variant="gold" size="lg"><Link href="/catalogo">Acessar catálogo</Link></Button>
+              ) : (
+                <>
+                  <Button asChild variant="gold" size="lg"><Link href="/cadastro">Criar conta</Link></Button>
+                  <Button asChild variant="goldOutline" size="lg"><Link href="/entrar">Já tenho conta</Link></Button>
+                </>
+              )}
             </div>
-          ) : (
-            <Reveal className="mx-auto mt-12 max-w-md text-center text-muted-foreground">
-              Nosso catálogo de acessórios está sendo preparado. Volte em breve.
-            </Reveal>
-          )}
+          </Reveal>
         </div>
       </section>
 

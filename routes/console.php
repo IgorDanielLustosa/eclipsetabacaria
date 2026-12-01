@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Requer cron no hPanel: * * * * * php /home/u626313648/domains/eclipsetabacaria.com.br/laravel/artisan schedule:run
+Schedule::command('audit:verify')->dailyAt('03:00');
+Schedule::command('auth:clear-resets')->hourly();

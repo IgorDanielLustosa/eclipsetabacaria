@@ -18,17 +18,26 @@ export default function Terms() {
           no atendimento presencial ou na entrega, quando houver, mediante apresentação de documento
           oficial.
         </p>
-        <h2>3. Natureza institucional</h2>
+        <h2>3. Cadastro, catálogo e pedidos</h2>
         <p>
-          Este site tem caráter institucional. Não realiza vendas, pedidos, pagamentos ou entregas
-          on-line de produtos fumígenos derivados do tabaco, nem divulga ou comercializa produtos
-          cuja venda seja proibida, como cigarros eletrônicos. As informações sobre acessórios são
-          meramente ilustrativas e sujeitas à disponibilidade.
+          O catálogo, os preços e os pedidos (entrega ou retirada no local) são exclusivos para
+          clientes cadastrados com 18 anos ou mais, com e-mail confirmado e login ativo. A data de
+          nascimento informada é conferida automaticamente e a idade é verificada novamente no
+          recebimento ou na retirada, mediante documento oficial com foto. Informações falsas
+          implicam o cancelamento da conta e dos pedidos.
+        </p>
+        <p>
+          Não comercializamos nem divulgamos produtos fumígenos derivados do tabaco nem produtos de
+          venda proibida, como cigarros eletrônicos. Preços, estoque e taxas são confirmados pela
+          loja no fechamento do pedido; o pagamento é feito na entrega ou na retirada. Pedidos podem
+          ser cancelados pelo cliente enquanto aguardam confirmação.
         </p>
         <h2>4. Uso adequado</h2>
         <p>
           É proibido utilizar o site para fins ilícitos, enviar conteúdo ofensivo pelo formulário,
-          tentar acessar áreas restritas sem autorização ou comprometer a segurança do sistema.
+          tentar acessar áreas restritas sem autorização, compartilhar a conta com terceiros ou
+          comprometer a segurança do sistema. Acessos e operações são registrados para fins de
+          segurança.
         </p>
         <h2>5. Propriedade intelectual</h2>
         <p>

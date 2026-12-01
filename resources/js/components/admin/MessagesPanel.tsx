@@ -23,12 +23,12 @@ export function MessagesPanel({ messages, isAdmin }: { messages: ContactMessage[
             <p className="mt-3 whitespace-pre-line text-sm text-foreground/90">{m.message}</p>
             <div className="mt-3 flex gap-2">
               <Button variant="goldOutline" size="sm"
-                onClick={() => submit("patch", `/admin/messages/${m.id}`, { read: !m.read }, ["messages"])}>
+                onClick={() => submit("patch", `/admin/mensagens/${m.id}`, { read: !m.read })}>
                 <Mail /> {m.read ? "Marcar não lida" : "Marcar lida"}
               </Button>
               {isAdmin && (
                 <Button variant="ghost" size="sm"
-                  onClick={() => destroy(`/admin/messages/${m.id}`, "Excluir esta mensagem definitivamente?", ["messages"])}>
+                  onClick={() => destroy(`/admin/mensagens/${m.id}`, "Excluir esta mensagem definitivamente?")}>
                   <Trash2 /> Excluir
                 </Button>
               )}

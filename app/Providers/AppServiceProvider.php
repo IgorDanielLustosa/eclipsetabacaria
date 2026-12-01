@@ -2,15 +2,9 @@
 
 namespace App\Providers;
 
-use App\Http\Controllers\PageController;
-use App\Models\Category;
-use App\Models\Product;
-use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -25,35 +19,26 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Segurança: detecta atributos não preenchíveis e consultas N+1 (lazy loading) fora de produção.
+        // Modo estrito fora de produção: detecta N+1, atributos inexistentes e mass assignment silencioso.
         Model::shouldBeStrict(! $this->app->isProduction());
 
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }
 
-        Password::defaults(fn () => Password::min(10)->letters()->numbers());
+        Password::defaults(fn () => Password::min(10)->letters()->mixedCase()->numbers());
 
-        // Autorização por nível de acesso (verificada sempre no servidor).
-        Gate::define('staff', fn (User $user) => $user->isStaff());
-        Gate::define('admin', fn (User $user) => $user->isAdmin());
-
-        // Rate limiting.
-        RateLimiter::for('contact', fn (Request $request) => [
-            Limit::perMinute(3)->by($request->ip()),
-            Limit::perDay(20)->by($request->ip()),
-        ]);
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
-        RateLimiter::for('admin', fn (Request $request) => Limit::perMinute(120)->by((string) $request->user()?->id));
-
-        // Invalida o catálogo público em cache quando produtos/categorias mudam.
-        // Closure com retorno void: um listener que retorna false interrompe os demais (ex.: auditoria).
-        $flush = function (): void {
-            Cache::forget(PageController::CATALOG_CACHE_KEY);
-        };
-        foreach ([Product::class, Category::class] as $model) {
-            $model::saved($flush);
-            $model::deleted($flush);
-        }
+        // Rate limiting (por IP e, quando autenticado, por usuário).
+        $byUserOrIp = fn (Request $r) => (string) ($r->user()?->id ?? $r->ip());
+        RateLimiter::for('contact', fn (Request $r) => [Limit::perMinute(3)->by($r->ip()), Limit::perDay(20)->by($r->ip())]);
+        RateLimiter::for('login', fn (Request $r) => [Limit::perMinute(10)->by($r->ip()), Limit::perHour(100)->by($r->ip())]);
+        RateLimiter::for('register', fn (Request $r) => [Limit::perMinute(3)->by($r->ip()), Limit::perDay(10)->by($r->ip())]);
+        RateLimiter::for('password', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perHour(20)->by($r->ip())]);
+        RateLimiter::for('verification', fn (Request $r) => [Limit::perMinute(3)->by($r->ip()), Limit::perHour(10)->by($r->ip())]);
+        RateLimiter::for('mfa', fn (Request $r) => Limit::perMinute(10)->by($byUserOrIp($r)));
+        RateLimiter::for('shop', fn (Request $r) => Limit::perMinute(120)->by($byUserOrIp($r)));
+        RateLimiter::for('checkout', fn (Request $r) => [Limit::perMinute(5)->by($byUserOrIp($r)), Limit::perHour(30)->by($byUserOrIp($r))]);
+        RateLimiter::for('admin', fn (Request $r) => Limit::perMinute(300)->by($byUserOrIp($r)));
+        RateLimiter::for('export', fn (Request $r) => Limit::perMinute(5)->by($byUserOrIp($r)));
     }
 }

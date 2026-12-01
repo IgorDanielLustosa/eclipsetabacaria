@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\LogsAdminActivity;
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Cache;
  */
 class SiteSetting extends Model
 {
-    use LogsAdminActivity;
+    use Auditable;
+
+    public const AUDIT_MODULE = 'settings';
 
     public const CACHE_KEY = 'site_settings';
 
@@ -28,11 +30,6 @@ class SiteSetting extends Model
         'address', 'neighborhood', 'zip', 'phone', 'whatsapp', 'email', 'instagram', 'maps_query',
         'about_title', 'about_text', 'mission_text', 'service_area_text', 'delivery_notes', 'hours',
     ];
-
-    protected static function auditedEvents(): array
-    {
-        return ['updated'];
-    }
 
     protected function casts(): array
     {

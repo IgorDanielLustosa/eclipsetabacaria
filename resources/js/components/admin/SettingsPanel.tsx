@@ -39,12 +39,12 @@ export function SettingsPanel({ data }: { data: SiteSettings }) {
 
   function save() {
     setSaving(true);
-    submit("put", "/admin/settings", { ...form, hours }, ["settings"], { onFinish: () => setSaving(false) });
+    submit("put", "/admin/configuracoes/site", { ...form, hours }, { onFinish: () => setSaving(false) });
   }
 
   return (
     <Panel
-      title="Informações institucionais"
+      title="Informações do site público"
       action={
         <Button variant="gold" size="sm" onClick={save} disabled={saving}>
           {saving ? "Salvando..." : "Salvar"}

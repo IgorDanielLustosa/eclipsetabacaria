@@ -2,73 +2,62 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\AdminActivity;
-use App\Models\Category;
+use App\Enums\OrderStatus;
+use App\Models\AuditLog;
 use App\Models\ContactMessage;
-use App\Models\DeliveryZone;
+use App\Models\Delivery;
+use App\Models\Order;
 use App\Models\Product;
-use App\Models\SiteSetting;
-use App\Models\User;
+use App\Services\StoreContext;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * Painel administrativo (página única com abas). Apenas os dados da aba ativa
- * são carregados; as demais abas usam partial reloads (Inertia::optional).
- */
-class DashboardController extends Controller
+/** Visão geral: cada indicador só é calculado se o usuário tem a permissão correspondente. */
+class DashboardController extends AdminController
 {
-    /** Aba => props necessárias. */
-    private const TAB_PROPS = [
-        'info' => ['settings'],
-        'cats' => ['categories'],
-        'products' => ['products', 'categories'],
-        'zones' => ['zones'],
-        'msgs' => ['messages'],
-        'log' => ['activity'],
-        'users' => ['users'],
-    ];
-
-    public function __invoke(Request $request): Response
+    public function __invoke(): Response
     {
-        $user = $request->user();
-        $tab = (string) $request->query('tab', 'info');
-        if (! isset(self::TAB_PROPS[$tab]) || (in_array($tab, ['log', 'users'], true) && ! $user->isAdmin())) {
-            $tab = 'info';
+        $store = $this->currentStore();
+        $today = now()->startOfDay();
+        $cards = [];
+
+        if ($this->can('orders.view')) {
+            $orders = Order::query()->where('store_id', $store->id);
+            $cards['orders_open'] = (clone $orders)->whereNotIn('status', ['delivered', 'picked_up', 'cancelled'])->count();
+            $cards['orders_today'] = (clone $orders)->where('created_at', '>=', $today)->count();
+            $cards['orders_pending'] = (clone $orders)->where('status', OrderStatus::Pending->value)->count();
+        }
+        if ($this->can('finance.view')) {
+            $cards['revenue_today'] = (float) Order::query()->where('store_id', $store->id)->where('created_at', '>=', $today)
+                ->where('status', '!=', 'cancelled')->sum('total');
+        }
+        if ($this->can('kitchen.view')) {
+            $cards['kitchen_queue'] = Order::query()->where('store_id', $store->id)->whereIn('status', ['confirmed', 'preparing'])->count();
+        }
+        if ($this->can('deliveries.view')) {
+            $cards['my_deliveries'] = Delivery::query()->where('courier_id', $this->user()->id)->whereNull('delivered_at')->count();
+        }
+        if ($this->can('products.view')) {
+            $cards['products'] = Product::query()->where('store_id', $store->id)->count();
+            $cards['low_stock'] = Product::query()->where('store_id', $store->id)->whereNotNull('stock')->where('stock', '<=', 3)->count();
+        }
+        if ($this->can('messages.view')) {
+            $cards['unread_messages'] = ContactMessage::query()->where('read', false)->count();
+        }
+        if ($this->can('audit.view')) {
+            $cards['security_events'] = AuditLog::query()->visibleTo($this->user())->where('created_at', '>=', $today)
+                ->whereIn('result', ['failure', 'denied'])->count();
         }
 
-        $loaders = [
-            'settings' => fn () => SiteSetting::current()->toPublicArray(),
-            'categories' => fn () => Category::query()->ordered()->get(['id', 'name', 'description']),
-            'products' => fn () => Product::query()->latest()->get()->map(fn (Product $p) => [
-                ...$p->only(['id', 'name', 'slug', 'short_description', 'description', 'category_id', 'published']),
-                'legal_status' => $p->legal_status->value,
-                'image' => $p->imageUrl(),
-            ]),
-            'zones' => fn () => DeliveryZone::query()->ordered()->get(),
-            'messages' => fn () => ContactMessage::query()->latest()->limit(200)->get(),
-            'activity' => fn () => $user->isAdmin()
-                ? AdminActivity::query()->with('user:id,name,email')->latest('created_at')->limit(200)->get()
-                : [],
-            'users' => fn () => $user->isAdmin()
-                ? User::query()->orderBy('name')->get(['id', 'name', 'email', 'role', 'last_login_at'])
-                : [],
-        ];
+        return $this->page('Admin/Dashboard', ['cards' => $cards], 'Visão geral');
+    }
 
-        $props = [];
-        foreach ($loaders as $key => $loader) {
-            $props[$key] = in_array($key, self::TAB_PROPS[$tab], true) ? $loader : Inertia::optional($loader);
-        }
+    public function switchStore(Request $request, StoreContext $context): RedirectResponse
+    {
+        $data = $request->validate(['store_id' => ['required', 'integer']]);
+        abort_unless($context->switch($request->user(), (int) $data['store_id']), 403);
 
-        $meta = ['title' => 'Painel administrativo | ECLIPSE', 'description' => 'Gestão de conteúdo da ECLIPSE Tabacaria e Acessórios.'];
-
-        return Inertia::render('Admin/Dashboard', [
-            ...$props,
-            'meta' => $meta,
-            'tab' => $tab,
-            'unread' => fn () => ContactMessage::query()->where('read', false)->count(),
-        ])->withViewData(['meta' => $meta, 'noindex' => true]);
+        return redirect()->route('admin.index')->with('success', 'Loja alterada.');
     }
 }

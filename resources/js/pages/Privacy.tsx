@@ -28,14 +28,26 @@ export default function Privacy() {
             sessão (sessionStorage) e é apagada ao fechá-lo.
           </li>
           <li>
+            <strong>Cadastro de clientes:</strong> nome, e-mail, telefone, data de nascimento (para
+            verificar a maioridade), senha (armazenada com criptografia irreversível), endereços de
+            entrega e registros dos aceites de Termos e Política.
+          </li>
+          <li>
+            <strong>Pedidos:</strong> itens, valores, modalidade (entrega ou retirada), endereço,
+            forma de pagamento e histórico de status.
+          </li>
+          <li>
             <strong>Área administrativa:</strong> e-mail e senha de acesso dos administradores
             autorizados, além do registro das alterações realizadas.
           </li>
         </ul>
         <h2>3. Finalidade e base legal</h2>
         <p>
-          Os dados do formulário são usados exclusivamente para responder ao seu contato, com base
-          no seu consentimento (art. 7º, I) e no legítimo interesse de atendimento (art. 7º, IX).
+          Os dados do formulário são usados para responder ao seu contato (art. 7º, I e IX). Os dados
+          de cadastro e de pedidos são usados para executar o contrato de compra (art. 7º, V),
+          cumprir a obrigação legal de vender somente a maiores de 18 anos (art. 7º, II) e garantir a
+          segurança da conta, inclusive com registro de acessos e operações (art. 7º, IX). A data de
+          nascimento não é exibida publicamente e só é acessada para verificar a maioridade.
           Não vendemos nem compartilhamos seus dados para fins de publicidade.
         </p>
         <h2>4. Estatísticas de visitação</h2>
@@ -68,13 +80,15 @@ export default function Privacy() {
         <p>
           Nosso site não utiliza cookies de publicidade. Usamos o armazenamento de sessão do
           navegador apenas para lembrar sua confirmação de maioridade, e cookies estritamente
-          necessários (sessão e proteção contra falsificação de requisições), que são seguros e
+          necessários de login (sessão e proteção contra falsificação de requisições), que são seguros e
           não identificam o visitante para fins de publicidade.
         </p>
         <h2>7. Retenção e segurança</h2>
         <p>
-          As mensagens são mantidas pelo tempo necessário ao atendimento e excluídas quando não
-          forem mais necessárias. Adotamos controle de acesso por perfis, conexões criptografadas e
+          As mensagens são mantidas pelo tempo necessário ao atendimento. Dados de conta e pedidos são
+          mantidos enquanto a conta estiver ativa e pelo prazo exigido pela legislação fiscal e de
+          consumo; registros de segurança e auditoria são mantidos de forma protegida contra
+          alteração. Adotamos controle de acesso por perfis, conexões criptografadas e
           registro de atividades administrativas.
         </p>
         <h2>8. Seus direitos</h2>

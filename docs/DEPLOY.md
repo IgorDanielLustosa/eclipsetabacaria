@@ -43,13 +43,40 @@ Use o `.env.example` como base. As obrigatórias são `APP_KEY` (gerada com `php
 ssh eclipse 'cd ~/domains/eclipsetabacaria.com.br/laravel && php artisan config:cache'
 ```
 
+## E-mail (obrigatório para o cadastro de clientes)
+
+Sem SMTP, os links de verificação e de recuperação de senha não chegam. No hPanel, em **E-mails**, crie uma caixa (por exemplo, `nao-responda@eclipsetabacaria.com.br`) e preencha no `.env` do servidor:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtps
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=465
+MAIL_USERNAME=nao-responda@eclipsetabacaria.com.br
+MAIL_PASSWORD='senha-da-caixa'
+MAIL_FROM_ADDRESS=nao-responda@eclipsetabacaria.com.br
+MAIL_FROM_NAME="ECLIPSE Tabacaria"
+```
+
+Depois rode `php artisan config:cache`. Os e-mails são enviados na própria requisição, sem precisar de worker de fila.
+
+## Tarefas agendadas (cron)
+
+No hPanel, em **Avançado > Cron Jobs**, crie uma tarefa **a cada minuto**:
+
+```
+/usr/bin/php /home/u626313648/domains/eclipsetabacaria.com.br/laravel/artisan schedule:run
+```
+
+Ela executa diariamente a verificação de integridade da auditoria (`audit:verify`) e, a cada hora, a limpeza de tokens de senha expirados. Crie também a tarefa diária de backup (veja [BANCO-DE-DADOS.md](BANCO-DE-DADOS.md)).
+
 ## Primeiro acesso ao painel
 
 ```bash
 ssh eclipse 'cd ~/domains/eclipsetabacaria.com.br/laravel && php artisan eclipse:create-admin seu-email@dominio.com'
 ```
 
-O comando exibe uma senha aleatória **uma única vez**. Entre em `/auth` e troque a senha na aba **Usuários**.
+O comando exibe uma senha aleatória **uma única vez**. Entre em `/entrar`, configure a verificação em duas etapas (obrigatória para o Super Administrador) com um aplicativo autenticador e troque a senha em **Minha conta**.
 
 ## Permissões
 

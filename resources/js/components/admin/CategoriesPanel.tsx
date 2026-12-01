@@ -10,7 +10,7 @@ export function CategoriesPanel({ cats }: { cats: Category[] }) {
   const [desc, setDesc] = useState("");
 
   function add() {
-    submit("post", "/admin/categories", { name, description: desc }, ["categories"], {
+    submit("post", "/admin/categorias", { name, description: desc }, {
       onSuccess: () => {
         setName("");
         setDesc("");
@@ -18,11 +18,11 @@ export function CategoriesPanel({ cats }: { cats: Category[] }) {
     });
   }
   function update(c: Category, patch: Partial<Category>) {
-    submit("put", `/admin/categories/${c.id}`, { name: c.name, description: c.description, ...patch }, ["categories"]);
+    submit("put", `/admin/categorias/${c.id}`, { name: c.name, description: c.description, ...patch });
   }
 
   return (
-    <Panel title="Categorias de acessórios permitidos">
+    <Panel title="Categorias">
       <div className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
         <Input placeholder="Nome" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} aria-label="Nome da categoria" />
         <Input placeholder="Descrição (opcional)" value={desc} maxLength={500} onChange={(e) => setDesc(e.target.value)} aria-label="Descrição" />
@@ -36,7 +36,7 @@ export function CategoriesPanel({ cats }: { cats: Category[] }) {
             <Input defaultValue={c.description ?? ""} maxLength={500} aria-label="Descrição"
               onBlur={(e) => e.target.value !== (c.description ?? "") && update(c, { description: e.target.value.trim() || null })} />
             <Button variant="ghost" size="icon" aria-label="Excluir"
-              onClick={() => destroy(`/admin/categories/${c.id}`, "Excluir esta categoria? Os produtos ficarão sem categoria.", ["categories"])}>
+              onClick={() => destroy(`/admin/categorias/${c.id}`, "Excluir esta categoria? Os produtos ficarão sem categoria.")}>
               <Trash2 />
             </Button>
           </li>

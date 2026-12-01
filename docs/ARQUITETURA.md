@@ -80,3 +80,16 @@ routes/web.php                          todas as rotas
 - Imagens convertidas para WebP: logo de 2 MB → 150 KB; imagens de produtos limitadas a 1600 px.
 - Assets do Vite com `Cache-Control: immutable` de 1 ano e compressão `deflate`.
 - Índices compostos para as consultas públicas, `Model::shouldBeStrict()` em desenvolvimento (detecta N+1) e caches de config, rotas e views em produção.
+
+## ADR-004: plataforma de delivery com catálogo privado
+
+**Contexto.** O site passou a vender on-line, com a exigência de que somente clientes maiores de 18 anos, com e-mail verificado e login ativo, vejam produtos e comprem.
+
+**Decisão.** Manter o monólito Laravel + Inertia (sem API pública separada) e acrescentar:
+- RBAC próprio com perfis por loja (`role_user.store_id`) e exceções individuais, sem pacote externo, para deixar as regras de hierarquia e anti-escalada explícitas no código;
+- isolamento por loja na camada de controllers (`AdminController`) e de serviços;
+- máquina de estados de pedidos em `OrderService`;
+- carrinho persistido no servidor;
+- auditoria append-only com cadeia HMAC.
+
+**Consequências.** Todas as regras ficam no servidor e são cobertas por testes (`tests/Feature`). Detalhes em [ACESSO-E-AUDITORIA.md](ACESSO-E-AUDITORIA.md) e [SEGURANCA.md](SEGURANCA.md). O ADR-003 foi substituído: agora existe cadastro público, mas **somente de clientes 18+**; a equipe continua sendo criada pelo painel ou pela linha de comando.

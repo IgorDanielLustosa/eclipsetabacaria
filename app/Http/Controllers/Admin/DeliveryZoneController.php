@@ -2,22 +2,37 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DeliveryZoneRequest;
 use App\Models\DeliveryZone;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Response;
 
-class DeliveryZoneController extends Controller
+/** Regiões de entrega (bairros, taxas e prazos) da loja ativa. */
+class DeliveryZoneController extends AdminController
 {
+    public function index(): Response
+    {
+        $this->requirePermission('deliveries.manage', 'settings.view');
+
+        return $this->page('Admin/Zones', [
+            'zones' => $this->scoped(DeliveryZone::query())->ordered()->get(),
+            'canEdit' => $this->can('deliveries.manage'),
+        ], 'Regiões de entrega');
+    }
+
     public function store(DeliveryZoneRequest $request): RedirectResponse
     {
-        DeliveryZone::create([...$request->validated(), 'sort_order' => DeliveryZone::query()->count()]);
+        $this->requirePermission('deliveries.manage');
+        DeliveryZone::create([...$request->validated(), 'store_id' => $this->currentStore()->id,
+            'sort_order' => $this->scoped(DeliveryZone::query())->count()]);
 
         return back()->with('success', 'Região adicionada.');
     }
 
     public function update(DeliveryZoneRequest $request, DeliveryZone $zone): RedirectResponse
     {
+        $this->requirePermission('deliveries.manage');
+        $this->ensureInStore($zone);
         $zone->update($request->validated());
 
         return back()->with('success', 'Região atualizada.');
@@ -25,6 +40,8 @@ class DeliveryZoneController extends Controller
 
     public function destroy(DeliveryZone $zone): RedirectResponse
     {
+        $this->requirePermission('deliveries.manage');
+        $this->ensureInStore($zone);
         $zone->delete();
 
         return back()->with('success', 'Região excluída.');

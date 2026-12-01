@@ -2,22 +2,18 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\LogsAdminActivity;
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class ContactMessage extends Model
 {
-    use HasFactory, HasUuids, LogsAdminActivity;
+    use Auditable, HasFactory, HasUuids;
+
+    public const AUDIT_MODULE = 'messages';
 
     protected $fillable = ['name', 'email', 'phone', 'message'];
-
-    /** Mensagens são criadas por visitantes; audita-se apenas a gestão. */
-    protected static function auditedEvents(): array
-    {
-        return ['updated', 'deleted'];
-    }
 
     protected function casts(): array
     {

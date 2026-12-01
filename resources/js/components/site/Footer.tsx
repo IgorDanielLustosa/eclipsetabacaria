@@ -104,8 +104,8 @@ export function Footer() {
           </p>
           <p className="flex items-center gap-4">
             <span>Proibida a venda para menores de 18 anos.</span>
-            <Link href="/admin" className="opacity-60 hover:text-gold-bright hover:opacity-100">
-              Área restrita
+            <Link href="/entrar" className="opacity-60 hover:text-gold-bright hover:opacity-100">
+              Entrar
             </Link>
           </p>
         </div>

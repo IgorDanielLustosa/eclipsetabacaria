@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\AccountStatus;
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -18,11 +21,13 @@ class LoginController extends Controller
 {
     private const MAX_ATTEMPTS = 5;
 
-    private const DECAY_SECONDS = 300;
+    private const DECAY_SECONDS = 900;
+
+    public function __construct(private AuditLogger $audit) {}
 
     public function create(): Response
     {
-        $meta = ['title' => 'Área restrita | ECLIPSE', 'description' => 'Acesso administrativo da ECLIPSE Tabacaria e Acessórios.'];
+        $meta = ['title' => 'Entrar | ECLIPSE', 'description' => 'Acesse sua conta ECLIPSE.'];
 
         return Inertia::render('Auth/Login', ['meta' => $meta])->withViewData(['meta' => $meta, 'noindex' => true]);
     }
@@ -31,36 +36,57 @@ class LoginController extends Controller
     {
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'max:72'],
+            'password' => ['required', 'string', 'max:128'],
         ]);
+        $email = Str::lower(trim($credentials['email']));
 
-        // Proteção contra força bruta: limite por e-mail + IP.
-        $key = Str::transliterate(Str::lower($credentials['email']).'|'.$request->ip());
+        // Força bruta / credential stuffing: limite por conta (e-mail+IP). O limite por IP fica na rota.
+        $key = 'login:'.hash('sha256', $email.'|'.$request->ip());
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
             event(new Lockout($request));
-            $seconds = RateLimiter::availableIn($key);
+            $this->audit->log('auth.lockout', 'auth', ['user' => null, 'result' => 'denied', 'critical' => true,
+                'metadata' => ['email_hash' => hash('sha256', $email)]]);
             throw ValidationException::withMessages([
-                'email' => "Muitas tentativas. Tente novamente em {$seconds} segundos.",
+                'email' => 'Muitas tentativas. Tente novamente em '.ceil(RateLimiter::availableIn($key) / 60).' minuto(s).',
             ]);
         }
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        $user = User::query()->where('email', $email)->first();
+        // Hash sempre verificado (mesmo sem usuário) para não revelar a existência da conta pelo tempo de resposta.
+        $valid = Hash::check($credentials['password'], $user?->password ?? Hash::make(Str::random(32)));
+
+        if (! $user || ! $valid) {
             RateLimiter::hit($key, self::DECAY_SECONDS);
-            Log::warning('auth.login_failed', ['email_hash' => hash('sha256', Str::lower($credentials['email'])), 'ip' => $request->ip()]);
+            $this->audit->log('auth.login_failed', 'auth', ['user' => null, 'result' => 'failure',
+                'entity_type' => $user ? 'User' : null, 'entity_id' => $user?->id,
+                'metadata' => ['email_hash' => hash('sha256', $email)]]);
             throw ValidationException::withMessages(['email' => 'E-mail ou senha inválidos.']);
         }
 
-        RateLimiter::clear($key);
-        // Evita fixação de sessão.
-        $request->session()->regenerate();
-        $request->user()->forceFill(['last_login_at' => now()])->saveQuietly();
-        Log::info('auth.login', ['user_id' => $request->user()->id]);
+        if ($user->status !== AccountStatus::Active) {
+            $this->audit->log('auth.login_blocked', 'auth', ['user' => $user, 'entity' => $user, 'result' => 'denied',
+                'description' => 'Login recusado: conta '.$user->status->value]);
+            throw ValidationException::withMessages(['email' => $user->status->loginMessage()])
+                ->errorBag('default');
+        }
 
-        return redirect()->intended(route('admin.index'));
+        RateLimiter::clear($key);
+        Auth::login($user, $request->boolean('remember'));
+        if (Hash::needsRehash($user->password)) { // migra hashes antigos para Argon2id
+            $user->forceFill(['password' => $credentials['password']])->saveQuietly();
+        }
+        $request->session()->regenerate(); // evita fixação de sessão
+        $user->forceFill(['last_login_at' => now()])->saveQuietly();
+        $this->audit->log('auth.login', 'auth', ['user' => $user, 'entity' => $user, 'metadata' => ['remember' => $request->boolean('remember')]]);
+
+        return redirect()->intended($user->isStaff() ? route('admin.index') : route('catalog.index'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        if ($user = $request->user()) {
+            $this->audit->log('auth.logout', 'auth', ['user' => $user, 'entity' => $user]);
+        }
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

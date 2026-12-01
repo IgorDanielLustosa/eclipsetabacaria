@@ -12,8 +12,7 @@
         "esModuleInterop": true,
         "resolveJsonModule": true,
         "types": ["vite/client"],
-        "baseUrl": ".",
-        "paths": { "@/*": ["resources/js/*"] }
+        "paths": { "@/*": ["./resources/js/*"] }
     },
     "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx"]
 }

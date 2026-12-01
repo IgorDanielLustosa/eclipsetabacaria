@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false, // imagens privadas são servidas só pelo ProductImageController (com autorização)
             'throw' => false,
             'report' => false,
         ],

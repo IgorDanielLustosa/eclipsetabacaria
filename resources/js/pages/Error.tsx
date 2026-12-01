@@ -9,8 +9,9 @@ const MESSAGES: Record<number, [string, string]> = {
   503: ["Em manutenção", "Estamos fazendo melhorias. Volte em alguns minutos."],
 };
 
-export default function ErrorPage({ status }: { status: number }) {
-  const [title, text] = MESSAGES[status] ?? MESSAGES[500]!;
+export default function ErrorPage({ status, message }: { status: number; message?: string | null }) {
+  const [title, fallback] = MESSAGES[status] ?? MESSAGES[500]!;
+  const text = message || fallback;
   return (
     <section className="flex min-h-[70vh] items-center justify-center px-5 pt-32 pb-10">
       <div className="max-w-md text-center">
@@ -18,7 +19,7 @@ export default function ErrorPage({ status }: { status: number }) {
         <h1 className="mt-4 text-2xl text-foreground">{title}</h1>
         <p className="mt-3 text-muted-foreground">{text}</p>
         <Button asChild variant="gold" size="lg" className="mt-8">
-          <Link href="/">Voltar ao início</Link>
+          <Link href={status === 403 ? "/entrar" : "/"}>{status === 403 ? "Entrar com outra conta" : "Voltar ao início"}</Link>
         </Button>
       </div>
     </section>

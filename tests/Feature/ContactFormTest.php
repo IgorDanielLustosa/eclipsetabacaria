@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ContactMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Tests\TestCase;
 
 class ContactFormTest extends TestCase
@@ -35,7 +36,7 @@ class ContactFormTest extends TestCase
             ['name' => 'A'],
         ];
         foreach ($cases as $override) {
-            $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class)->post('/contato', [...$this->valid, ...$override])->assertSessionHasErrors(array_keys($override));
+            $this->withoutMiddleware(ThrottleRequests::class)->post('/contato', [...$this->valid, ...$override])->assertSessionHasErrors(array_keys($override));
         }
         $this->assertSame(0, ContactMessage::count());
     }
