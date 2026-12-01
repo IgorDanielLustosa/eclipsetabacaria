@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Mail\EclipseMail;
 use App\Models\ContactMessage;
 use App\Models\Order;
-use Illuminate\Support\Facades\Log;
+use App\Support\SafeMail;
 use Illuminate\Support\Facades\Mail;
 
 use function Illuminate\Support\defer;
@@ -96,13 +96,8 @@ class Notifier
         if (! $to) {
             return;
         }
-        defer(function () use ($to, $mail, $kind): void {
-            try {
-                Mail::to($to)->send($mail);
-            } catch (\Throwable $e) {
-                Log::error('mail.failed', ['kind' => $kind, 'to_hash' => hash('sha256', mb_strtolower($to)), 'error' => $e->getMessage()]);
-            }
-        });
+        // Após a resposta, com novas tentativas em falhas momentâneas do SMTP.
+        defer(fn () => SafeMail::run(fn () => Mail::to($to)->send($mail), $kind));
     }
 
     private function money(mixed $v): string
