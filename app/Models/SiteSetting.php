@@ -41,16 +41,25 @@ class SiteSetting extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget(self::CACHE_KEY));
+        static::saved(function (): void {
+            Cache::forget(self::CACHE_KEY);
+        });
     }
 
     public static function current(): self
     {
-        return Cache::remember(
-            self::CACHE_KEY,
-            now()->addHour(),
-            fn () => static::query()->firstOrCreate(['id' => 1], ['hours' => []]),
-        );
+        return static::query()->firstOrCreate(['id' => 1], ['hours' => []]);
+    }
+
+    /**
+     * Dados públicos em cache. Guarda-se um array (não o model): o Laravel 13 não
+     * desserializa objetos do cache por segurança.
+     *
+     * @return array<string, mixed>
+     */
+    public static function publicData(): array
+    {
+        return Cache::remember(self::CACHE_KEY, now()->addHour(), fn () => static::current()->toPublicArray());
     }
 
     /** Dados públicos para o front-end. */

@@ -1,58 +1,76 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ECLIPSE Tabacaria e Acessórios
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Site institucional e painel administrativo da **ECLIPSE Tabacaria e Acessórios** (Cidade Ocidental – GO).
+Produção: <https://eclipsetabacaria.com.br>
 
-## About Laravel
+- **Back-end:** Laravel 13 (PHP 8.3+), Eloquent, MySQL/MariaDB
+- **Front-end:** Inertia.js 3 + React 19 + TypeScript, Tailwind CSS 4, Vite
+- **Hospedagem:** Hostinger (compartilhada), deploy via SSH
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+O projeto foi migrado do Lovable (TanStack Start + Supabase) e não depende mais de nenhum serviço do Lovable ou do Supabase.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Funcionalidades
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Área | Recursos |
+|---|---|
+| Site público | Início (eclipse 3D com fallback em CSS), Sobre, Catálogo com busca e filtro por categoria, Detalhe do produto, Atendimento (endereço, horários, mapa, regiões de entrega), Contato (WhatsApp e formulário), Privacidade (LGPD), Termos |
+| Conformidade | Confirmação de maioridade (somente `sessionStorage`), produtos publicados apenas com classificação jurídica **aprovada** |
+| Painel `/admin` | Informações institucionais, categorias, produtos com imagem, regiões de entrega, mensagens, registro de atividades e usuários |
+| Perfis | **Administrador**: tudo. **Editor**: conteúdo e mensagens, sem excluir mensagens, ver auditoria ou gerenciar usuários |
 
-## Learning Laravel
+## Requisitos
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.3+ com as extensões `pdo_mysql`, `mbstring`, `gd` (com WebP), `fileinfo`, `zip` e `intl`
+- Composer 2
+- Node.js 20+ e npm (só para o build do front-end)
+- MySQL 8.0.16+ ou MariaDB 10.4+ (em desenvolvimento, pode ser SQLite)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalação local
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/IgorDanielLustosa/eclipsetabacaria.git
+cd eclipsetabacaria
+composer install
+npm ci
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Edite o `.env` para desenvolvimento:
 
-## Contributing
+```dotenv
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+SESSION_SECURE_COOKIE=false
+DB_CONNECTION=sqlite        # ou mysql com DB_* preenchidos
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+touch database/database.sqlite     # se usar SQLite
+php artisan migrate
+php artisan eclipse:create-admin voce@exemplo.com   # exibe uma senha gerada; troque-a no painel
+npm run dev                        # terminal 1 (Vite com hot reload)
+php artisan serve                  # terminal 2 -> http://localhost:8000
+```
 
-## Code of Conduct
+## Comandos úteis
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Comando | Para que serve |
+|---|---|
+| `php artisan test` | Testes automatizados (PHPUnit) |
+| `npm run typecheck` | Checagem de tipos TypeScript |
+| `npm run build` | Build de produção (`public/build`) |
+| `php artisan eclipse:create-admin email [--password-stdin]` | Cria ou promove um administrador |
+| `./deploy.sh` | Deploy na Hostinger via SSH (ver [docs/DEPLOY.md](docs/DEPLOY.md)) |
 
-## Security Vulnerabilities
+## Documentação
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- [docs/ARQUITETURA.md](docs/ARQUITETURA.md): arquitetura, decisões técnicas e segurança
+- [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md): esquema, regras de integridade e backups
+- [docs/DEPLOY.md](docs/DEPLOY.md): publicação, configuração da Hostinger e manutenção
 
-## License
+## Segurança
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Nunca versione o `.env`. As credenciais de produção existem apenas no `.env` do servidor.
+Para relatar uma vulnerabilidade, fale diretamente com o responsável pelo projeto.
