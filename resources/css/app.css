@@ -110,6 +110,22 @@
   }
 }
 
+/* Oculta o indicador de rolagem em telas de toque (celular/tablet). No computador a barra é mantida. */
+@media (hover: none) and (pointer: coarse) {
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+    background: transparent;
+  }
+}
+
 @utility text-gold-gradient {
   background: var(--gradient-text);
   -webkit-background-clip: text;
