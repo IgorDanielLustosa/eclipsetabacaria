@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CustomerAddress;
 use App\Models\DeliveryZone;
+use App\Rules\Cpf;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class AccountController extends Controller
 
         return Inertia::render('Account/Edit', [
             'profile' => ['name' => $user->name, 'email' => $user->email, 'phone' => $user->phone,
-                'birthdate' => $user->birthdate?->format('d/m/Y'), 'mfa' => $user->hasMfa(), 'is_staff' => $user->isStaff(),
+                'birthdate' => $user->birthdate?->format('d/m/Y'), 'cpf' => Cpf::mask($user->cpf), 'mfa' => $user->hasMfa(), 'is_staff' => $user->isStaff(),
                 'is_customer' => $user->isCustomer()],
             'addresses' => $user->isCustomer() ? $user->addresses()->with('zone:id,name')->get()->map(fn ($a) => [
                 'id' => $a->id, 'label' => $a->label, 'street' => $a->street, 'number' => $a->number, 'complement' => $a->complement,

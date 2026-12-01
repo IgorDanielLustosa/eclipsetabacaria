@@ -11,7 +11,7 @@ import { dateTime } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import type { Paginated } from "@/types";
 
-type U = { id: number; name: string; email: string; phone: string | null; status: string; status_label: string;
+type U = { id: number; name: string; email: string; phone: string | null; cpf: string | null; status: string; status_label: string;
   roles: { slug: string; name: string; store_id: number | null }[]; last_login_at: string | null; mfa: boolean; is_self: boolean };
 type Perm = { key: string; module: string; description: string };
 type Abilities = { create: boolean; update: boolean; suspend: boolean; delete: boolean; manage: boolean; super: boolean; staff: boolean; customers: boolean };
@@ -50,7 +50,7 @@ export default function Users({ users, filters, assignableRoles, permissions, st
           <tbody className="divide-y divide-border">
             {users.data.map((u) => (
               <tr key={u.id}>
-                <td className="p-3"><p className="text-foreground">{u.name} {u.is_self && <span className="text-xs text-gold">(você)</span>}</p><p className="text-xs text-muted-foreground">{u.email}{u.phone ? ` · ${u.phone}` : ""}{u.mfa ? " · 2FA" : ""}</p></td>
+                <td className="p-3"><p className="text-foreground">{u.name} {u.is_self && <span className="text-xs text-gold">(você)</span>}</p><p className="text-xs text-muted-foreground">{u.email}{u.cpf ? ` · CPF ${u.cpf}` : ""}{u.phone ? ` · ${u.phone}` : ""}{u.mfa ? " · 2FA" : ""}</p></td>
                 <td className="text-xs">{u.roles.map((r) => `${r.name}${r.store_id ? ` (loja ${r.store_id})` : ""}`).join(", ") || "—"}</td>
                 <td><span className={cn("rounded-full px-2 py-0.5 text-xs", u.status === "active" ? "bg-gold/15 text-gold-bright" : "bg-destructive/20 text-destructive")}>{u.status_label}</span></td>
                 <td className="text-xs text-muted-foreground">{u.last_login_at ? dateTime(u.last_login_at) : "—"}</td>

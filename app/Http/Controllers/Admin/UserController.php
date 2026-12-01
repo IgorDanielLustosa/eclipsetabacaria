@@ -7,6 +7,7 @@ use App\Models\Permission;
 use App\Models\User;
 use App\Models\UserPermission;
 use App\Rules\Adult;
+use App\Rules\Cpf;
 use App\Services\UserAdministration;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -47,7 +48,7 @@ class UserController extends AdminController
             ->orderBy('name');
 
         $users = $query->paginate(30)->withQueryString()->through(fn (User $u) => [
-            'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone,
+            'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'cpf' => Cpf::mask($u->cpf),
             'status' => $u->status->value, 'status_label' => $u->status->label(),
             'roles' => $u->roles->map(fn ($r) => ['slug' => $r->slug, 'name' => $r->name, 'store_id' => $r->pivot->store_id])->values(),
             'last_login_at' => $u->last_login_at?->toIso8601String(), 'mfa' => $u->hasMfa(), 'is_self' => $u->is($this->user()),

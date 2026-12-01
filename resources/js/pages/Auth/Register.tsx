@@ -1,9 +1,10 @@
 import { Link, useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthCard, FieldError, PasswordInput } from "@/components/site/AuthCard";
+import { formatCpf, isValidCpf } from "@/lib/cpf";
 
 /** Data máxima de nascimento (hoje − 18 anos): só uma ajuda visual; o servidor recalcula a idade. */
 function maxBirthdate() {
@@ -12,21 +13,25 @@ function maxBirthdate() {
   return d.toISOString().slice(0, 10);
 }
 
+const Req = () => <span className="text-gold" aria-hidden> *</span>;
+
 export default function Register() {
   const form = useForm({
-    name: "", email: "", phone: "", birthdate: "", password: "", password_confirmation: "",
+    name: "", cpf: "", email: "", phone: "", birthdate: "", password: "", password_confirmation: "",
     age_confirmation: false, terms: false, privacy: false, website: "",
   });
   const err = form.errors as Record<string, string | undefined>;
+  const [cpfTouched, setCpfTouched] = useState(false);
+  const cpfLocalError = cpfTouched && form.data.cpf && !isValidCpf(form.data.cpf) ? "CPF inválido. Confira os números digitados." : undefined;
 
   function submit(e: FormEvent) {
     e.preventDefault();
     form.post("/cadastro", { onFinish: () => form.reset("password", "password_confirmation") });
   }
-  const text = (key: "name" | "email" | "phone", label: string, type: string, autoComplete: string, max: number) => (
+  const text = (key: "name" | "email" | "phone", label: string, type: string, autoComplete: string, max: number, required = true) => (
     <div>
-      <Label htmlFor={`r-${key}`}>{label}</Label>
-      <Input id={`r-${key}`} type={type} autoComplete={autoComplete} required maxLength={max} className="mt-2 h-12"
+      <Label htmlFor={`r-${key}`}>{label}{required && <Req />}</Label>
+      <Input id={`r-${key}`} type={type} autoComplete={autoComplete} required={required} maxLength={max} className="mt-2 h-12"
         value={form.data[key]} onChange={(e) => form.setData(key, e.target.value)} aria-invalid={!!err[key]} />
       <FieldError msg={err[key]} />
     </div>
@@ -46,19 +51,25 @@ export default function Register() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">{text("name", "Nome completo", "text", "name", 120)}</div>
-          {text("email", "E-mail", "email", "email", 255)}
-          {text("phone", "Telefone com DDD", "tel", "tel", 20)}
           <div>
-            <Label htmlFor="r-birthdate">Data de nascimento</Label>
+            <Label htmlFor="r-cpf">CPF<Req /></Label>
+            <Input id="r-cpf" inputMode="numeric" autoComplete="off" required maxLength={14} placeholder="000.000.000-00" className="mt-2 h-12"
+              value={form.data.cpf} onChange={(e) => form.setData("cpf", formatCpf(e.target.value))} onBlur={() => setCpfTouched(true)}
+              aria-invalid={!!(err.cpf || cpfLocalError)} />
+            <FieldError msg={err.cpf ?? cpfLocalError} />
+          </div>
+          <div>
+            <Label htmlFor="r-birthdate">Data de nascimento<Req /></Label>
             <Input id="r-birthdate" type="date" required max={maxBirthdate()} min="1900-01-01" className="mt-2 h-12"
               value={form.data.birthdate} onChange={(e) => form.setData("birthdate", e.target.value)} aria-invalid={!!err.birthdate} />
             <FieldError msg={err.birthdate} />
           </div>
-          <div />
-          <PasswordInput id="r-password" label="Senha" autoComplete="new-password" value={form.data.password} onChange={(v) => form.setData("password", v)} error={err.password} />
-          <PasswordInput id="r-password2" label="Confirme a senha" autoComplete="new-password" value={form.data.password_confirmation} onChange={(v) => form.setData("password_confirmation", v)} />
+          {text("email", "E-mail", "email", "email", 255)}
+          {text("phone", "Telefone com DDD (opcional)", "tel", "tel", 20, false)}
+          <PasswordInput id="r-password" label="Senha *" autoComplete="new-password" value={form.data.password} onChange={(v) => form.setData("password", v)} error={err.password} />
+          <PasswordInput id="r-password2" label="Confirme a senha *" autoComplete="new-password" value={form.data.password_confirmation} onChange={(v) => form.setData("password_confirmation", v)} />
         </div>
-        <p className="text-xs text-muted-foreground">A senha deve ter pelo menos 10 caracteres, com letras maiúsculas, minúsculas e números.</p>
+        <p className="text-xs text-muted-foreground">A senha deve ter pelo menos 10 caracteres, com letras maiúsculas, minúsculas e números. Campos com * são obrigatórios.</p>
         <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
           <label>Website<input tabIndex={-1} autoComplete="off" value={form.data.website} onChange={(e) => form.setData("website", e.target.value)} /></label>
         </div>

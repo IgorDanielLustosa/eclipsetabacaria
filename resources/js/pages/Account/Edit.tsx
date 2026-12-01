@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError, PasswordInput } from "@/components/site/AuthCard";
 
-type Profile = { name: string; email: string; phone: string | null; birthdate: string | null; mfa: boolean; is_staff: boolean; is_customer: boolean };
+type Profile = { name: string; email: string; phone: string | null; birthdate: string | null; cpf: string | null; mfa: boolean; is_staff: boolean; is_customer: boolean };
 type Address = { id: number; label: string | null; street: string; number: string; complement: string | null; reference: string | null; zip: string | null; zone_id: string | null; zone: string | null; is_default: boolean };
 type Props = { profile: Profile; addresses: Address[]; zones: { id: string; name: string }[]; recoveryCodes: string[] | null };
 
@@ -37,8 +37,8 @@ export default function Account({ profile, addresses, zones, recoveryCodes }: Pr
             <p className="eyebrow">Dados pessoais</p>
             <div><Label htmlFor="a-name">Nome</Label><Input id="a-name" className="mt-1.5" maxLength={120} value={info.data.name} onChange={(e) => info.setData("name", e.target.value)} /><FieldError msg={info.errors.name} /></div>
             <div><Label htmlFor="a-phone">Telefone</Label><Input id="a-phone" className="mt-1.5" maxLength={20} value={info.data.phone} onChange={(e) => info.setData("phone", e.target.value)} /><FieldError msg={info.errors.phone} /></div>
-            <p className="text-xs text-muted-foreground">E-mail: {profile.email}{profile.birthdate ? ` · Nascimento: ${profile.birthdate}` : ""}<br />
-              Para corrigir e-mail ou data de nascimento, fale com a loja (procedimento verificado e registrado).</p>
+            <p className="text-xs text-muted-foreground">E-mail: {profile.email}{profile.cpf ? ` · CPF: ${profile.cpf}` : ""}{profile.birthdate ? ` · Nascimento: ${profile.birthdate}` : ""}<br />
+              Para corrigir e-mail, CPF ou data de nascimento, fale com a loja (procedimento verificado e registrado).</p>
             <Button type="submit" variant="gold" disabled={info.processing}>Salvar</Button>
           </form>
 

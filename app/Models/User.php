@@ -26,7 +26,7 @@ use Illuminate\Support\Collection;
  * Só são alterados por código de servidor explícito (proteção contra escalada/mass assignment).
  */
 #[Fillable(['name', 'email', 'phone', 'password'])]
-#[Hidden(['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes', 'birthdate'])]
+#[Hidden(['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes', 'birthdate', 'cpf'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */

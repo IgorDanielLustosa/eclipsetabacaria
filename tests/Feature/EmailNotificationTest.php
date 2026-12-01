@@ -72,7 +72,7 @@ class EmailNotificationTest extends TestCase
         $this->post('/contato', ['name' => 'Ana Lima', 'email' => 'ana@exemplo.com', 'message' => 'Mensagem de teste longa.'])->assertSessionHasNoErrors();
         auth()->logout();
         $this->post('/cadastro', [
-            'name' => 'Novo Cliente', 'email' => 'novo@exemplo.com', 'phone' => '(61) 99999-0000', 'birthdate' => '1990-01-01',
+            'name' => 'Novo Cliente', 'cpf' => '111.444.777-35', 'email' => 'novo@exemplo.com', 'phone' => '(61) 99999-0000', 'birthdate' => '1990-01-01',
             'password' => 'SenhaForte123', 'password_confirmation' => 'SenhaForte123', 'age_confirmation' => '1', 'terms' => '1', 'privacy' => '1',
         ])->assertRedirect('/entrar');
 

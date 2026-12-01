@@ -21,7 +21,7 @@ class RegistrationTest extends TestCase
     private function payload(array $override = []): array
     {
         return [
-            'name' => 'Ana Souza', 'email' => 'ana@exemplo.com', 'phone' => '(61) 99999-0000', 'birthdate' => '1995-04-20',
+            'name' => 'Ana Souza', 'cpf' => '529.982.247-25', 'email' => 'ana@exemplo.com', 'phone' => '(61) 99999-0000', 'birthdate' => '1995-04-20',
             'password' => 'SenhaForte123', 'password_confirmation' => 'SenhaForte123',
             'age_confirmation' => '1', 'terms' => '1', 'privacy' => '1', ...$override,
         ];

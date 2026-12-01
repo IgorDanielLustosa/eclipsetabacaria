@@ -26,7 +26,7 @@ class AuditLogger
     private const SECRET = ['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes', 'token', '_token', 'password_confirmation', 'current_password'];
 
     /** Dados pessoais minimizados: registra-se apenas que mudaram. */
-    private const MASKED = ['birthdate'];
+    private const MASKED = ['birthdate', 'cpf'];
 
     private const HASHED_FIELDS = [
         'user_id', 'user_name', 'user_role', 'on_behalf_of_id', 'store_id', 'action', 'module', 'entity_type', 'entity_id',

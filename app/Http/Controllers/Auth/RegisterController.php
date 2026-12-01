@@ -45,10 +45,20 @@ class RegisterController extends Controller
             return redirect()->route('login')->with('success', self::SUCCESS);
         }
 
-        $user = DB::transaction(function () use ($data) {
+        // Uma conta por CPF. A mensagem não revela o e-mail da conta existente.
+        $cpf = $request->cpf();
+        if (User::query()->where('cpf', $cpf)->exists()) {
+            $audit->log('auth.register_duplicate_cpf', 'auth', ['user' => null, 'result' => 'failure',
+                'metadata' => ['cpf_hash' => hash('sha256', $cpf)]]);
+
+            return back()->withErrors(['cpf' => 'Já existe uma conta com este CPF. Entre com seu e-mail ou use "Esqueci minha senha".']);
+        }
+
+        $user = DB::transaction(function () use ($data, $cpf) {
             $user = new User(['name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'], 'password' => $data['password']]);
-            // Perfil, status e aceites são definidos exclusivamente pelo servidor.
+            // Perfil, status, CPF e aceites são definidos exclusivamente pelo servidor.
             $user->forceFill([
+                'cpf' => $cpf,
                 'birthdate' => $data['birthdate'],
                 'status' => AccountStatus::PendingVerification,
                 'terms_accepted_at' => now(),
