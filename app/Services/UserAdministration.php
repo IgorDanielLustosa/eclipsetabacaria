@@ -152,6 +152,60 @@ class UserAdministration
             'old' => ['status' => $old], 'new' => ['status' => $status->value], 'reason' => $reason]);
     }
 
+    /** Só Super Administrador ou Proprietário da loja ativa promovem clientes. */
+    public function canPromote(User $actor, Store $store): bool
+    {
+        return $actor->isSuperAdmin() || ($actor->hasPermission('users.manage', $store->id)
+            && $actor->roleAssignments()->contains(fn ($r) => $r->slug === 'owner' && $r->pivot->store_id === $store->id));
+    }
+
+    /** Cargos oferecidos na promoção: estritamente abaixo do nível do ator (nunca Super Administrador). */
+    public function promotableRoles(User $actor, Store $store): Collection
+    {
+        $level = $actor->isSuperAdmin() ? 100 : $actor->levelIn($store->id);
+
+        return $this->assignableRoles($actor, $store)->filter(fn (Role $r) => $r->level < $level && $r->store_scoped)->values();
+    }
+
+    /**
+     * Converte uma conta de cliente em membro da equipe na loja ativa, mantendo todos os dados
+     * (nome, CPF, e-mail, senha, endereços e pedidos). As permissões passam a ser exatamente as do cargo.
+     */
+    public function promoteCustomer(User $actor, User $target, Store $store, string $roleSlug, ?string $reason): void
+    {
+        if (! $this->canPromote($actor, $store)) {
+            throw new AuthorizationException('Somente o Super Administrador ou o Proprietário podem promover clientes.');
+        }
+        if ($actor->is($target)) {
+            throw new AuthorizationException('Você não pode alterar o próprio acesso.');
+        }
+        if (! $target->isCustomer() || $target->isStaff()) {
+            throw ValidationException::withMessages(['role' => 'Somente contas de cliente podem ser promovidas.']);
+        }
+        $role = $this->promotableRoles($actor, $store)->firstWhere('slug', $roleSlug);
+        if (! $role) {
+            throw ValidationException::withMessages(['role' => 'Cargo inexistente ou acima do seu nível.']);
+        }
+
+        DB::transaction(function () use ($target, $store, $role, $reason) {
+            $locked = User::query()->whereKey($target->id)->lockForUpdate()->firstOrFail();
+            $before = $locked->roleAssignments()->map(fn ($r) => $r->slug.'@'.($r->pivot->store_id ?? 'global'))->values()->all();
+            $customerRole = Role::query()->where('slug', 'customer')->value('id');
+            DB::table('role_user')->where('user_id', $locked->id)->where('role_id', $customerRole)->delete();
+            UserPermission::query()->where('user_id', $locked->id)->delete(); // cargo define exatamente as permissões
+            $locked->roles()->attach($role->id, ['store_id' => $store->id]);
+            $locked->flushPermissionCache();
+            $fresh = $locked->fresh();
+            $permissions = $fresh->permissionsIn($store->id);
+            DB::table('sessions')->where('user_id', $locked->id)->delete(); // novo login com o novo acesso
+            $this->audit->log('users.promoted_to_staff', 'users', ['entity' => $locked, 'store_id' => $store->id, 'critical' => true,
+                'description' => "Cliente promovido a {$role->name}",
+                'old' => ['account_type' => 'cliente', 'roles' => $before],
+                'new' => ['account_type' => 'equipe', 'role' => $role->slug, 'store_id' => $store->id, 'permissions' => $permissions],
+                'reason' => $reason]);
+        });
+    }
+
     /** Correção de data de nascimento: somente Super Administrador, com motivo, auditado. */
     public function changeBirthdate(User $actor, User $target, string $date, string $reason): void
     {

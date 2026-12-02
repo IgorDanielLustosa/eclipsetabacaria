@@ -9,6 +9,7 @@ use App\Models\UserPermission;
 use App\Rules\Adult;
 use App\Rules\Cpf;
 use App\Services\UserAdministration;
+use App\Support\PermissionCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,7 +68,13 @@ class UserController extends AdminController
                 'create' => $this->can('users.create'), 'update' => $this->can('users.update'), 'suspend' => $this->can('users.suspend'),
                 'delete' => $this->can('users.delete'), 'manage' => $this->can('users.manage'), 'super' => $this->user()->isSuperAdmin(),
                 'staff' => $this->can('users.view'), 'customers' => $this->can('customers.view'),
+                'promote' => $this->admin->canPromote($this->user(), $store),
             ],
+            'promotableRoles' => $this->admin->canPromote($this->user(), $store)
+                ? $this->admin->promotableRoles($this->user(), $store)->map(fn ($r) => ['slug' => $r->slug, 'name' => $r->name,
+                    'permissions' => collect(PermissionCatalog::expand(PermissionCatalog::ROLES[$r->slug][3] ?? []))
+                        ->map(fn ($k) => PermissionCatalog::PERMISSIONS[$k][1] ?? $k)->values()])->values()
+                : [],
         ], 'Usuários');
     }
 
@@ -145,6 +152,14 @@ class UserController extends AdminController
         $this->admin->setStatus($this->user(), $user, $this->currentStore(), AccountStatus::from($data['status']), $data['reason']);
 
         return back()->with('success', 'Status da conta atualizado.');
+    }
+
+    public function promote(Request $request, User $user): RedirectResponse
+    {
+        $data = $request->validate(['role' => ['required', 'string', 'max:40'], 'reason' => ['nullable', 'string', 'max:255']]);
+        $this->admin->promoteCustomer($this->user(), $user, $this->currentStore(), $data['role'], $data['reason'] ?? null);
+
+        return redirect('/admin/usuarios?tipo=equipe')->with('success', "{$user->name} agora faz parte da equipe.");
     }
 
     public function birthdate(Request $request, User $user): RedirectResponse

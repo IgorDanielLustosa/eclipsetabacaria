@@ -165,6 +165,7 @@ Route::middleware(['auth', 'staff', 'throttle:admin'])->prefix('admin')->name('a
         Route::put('/usuarios/{user}/perfis', [Admin\UserController::class, 'roles'])->middleware(['permission:users.update', 'reauth'])->name('users.roles');
         Route::put('/usuarios/{user}/permissoes', [Admin\UserController::class, 'permissions'])->middleware(['permission:users.manage', 'reauth'])->name('users.permissions');
         Route::put('/usuarios/{user}/status', [Admin\UserController::class, 'status'])->middleware(['permission:users.suspend|users.delete', 'reauth'])->name('users.status');
+        Route::put('/usuarios/{user}/promover', [Admin\UserController::class, 'promote'])->middleware(['permission:users.manage', 'reauth'])->name('users.promote');
         Route::put('/usuarios/{user}/nascimento', [Admin\UserController::class, 'birthdate'])->middleware(['permission:users.update', 'reauth'])->name('users.birthdate');
     });
 

@@ -14,12 +14,13 @@ import type { Paginated } from "@/types";
 type U = { id: number; name: string; email: string; phone: string | null; cpf: string | null; status: string; status_label: string;
   roles: { slug: string; name: string; store_id: number | null }[]; last_login_at: string | null; mfa: boolean; is_self: boolean };
 type Perm = { key: string; module: string; description: string };
-type Abilities = { create: boolean; update: boolean; suspend: boolean; delete: boolean; manage: boolean; super: boolean; staff: boolean; customers: boolean };
+type Abilities = { create: boolean; update: boolean; suspend: boolean; delete: boolean; manage: boolean; super: boolean; staff: boolean; customers: boolean; promote: boolean };
+type PromoRole = { slug: string; name: string; permissions: string[] };
 type Props = { users: Paginated<U>; filters: { q: string; tipo: string; status: string | null }; assignableRoles: { slug: string; name: string }[];
-  permissions: Perm[]; statuses: Record<string, string>; abilities: Abilities };
-type Modal = { kind: "create" } | { kind: "edit" | "roles" | "perms" | "status" | "birth"; user: U } | null;
+  permissions: Perm[]; statuses: Record<string, string>; abilities: Abilities; promotableRoles: PromoRole[] };
+type Modal = { kind: "create" } | { kind: "edit" | "roles" | "perms" | "status" | "birth" | "promote"; user: U } | null;
 
-export default function Users({ users, filters, assignableRoles, permissions, statuses, abilities }: Props) {
+export default function Users({ users, filters, assignableRoles, permissions, statuses, abilities, promotableRoles }: Props) {
   const [modal, setModal] = useState<Modal>(null);
   const [q, setQ] = useState(filters.q);
   const go = (patch: Record<string, string | undefined>) => router.get("/admin/usuarios", { ...filters, q, ...patch }, { preserveState: true });
@@ -61,6 +62,7 @@ export default function Users({ users, filters, assignableRoles, permissions, st
                       {abilities.update && filters.tipo === "equipe" && <Button variant="ghost" size="icon" aria-label="Perfis" onClick={() => setModal({ kind: "roles", user: u })}><UserCog /></Button>}
                       {abilities.manage && filters.tipo === "equipe" && <Button variant="ghost" size="icon" aria-label="Permissões individuais" onClick={() => setModal({ kind: "perms", user: u })}><KeyRound /></Button>}
                       {(abilities.suspend || abilities.delete) && <Button variant="ghost" size="icon" aria-label="Status da conta" onClick={() => setModal({ kind: "status", user: u })}><ShieldBan /></Button>}
+                      {abilities.promote && filters.tipo === "clientes" && promotableRoles.length > 0 && <Button variant="goldOutline" size="sm" onClick={() => setModal({ kind: "promote", user: u })}>Tornar membro da equipe</Button>}
                       {abilities.super && <Button variant="ghost" size="sm" onClick={() => setModal({ kind: "birth", user: u })}>Nascimento</Button>}
                     </div>
                   )}
@@ -81,6 +83,7 @@ export default function Users({ users, filters, assignableRoles, permissions, st
           {modal?.kind === "perms" && <PermsForm user={modal.user} permissions={permissions} onDone={close} />}
           {modal?.kind === "status" && <StatusForm user={modal.user} statuses={statuses} onDone={close} />}
           {modal?.kind === "birth" && <BirthForm user={modal.user} onDone={close} />}
+          {modal?.kind === "promote" && <PromoteForm user={modal.user} roles={promotableRoles} onDone={close} />}
         </DialogContent>
       </Dialog>
     </>
@@ -194,6 +197,33 @@ function StatusForm({ user, statuses, onDone }: { user: U; statuses: Record<stri
       </select>
       <Field id="s-reason" label="Motivo (obrigatório)" value={reason} maxLength={255} onChange={(e) => setReason(e.target.value)} />
       <Button variant="gold" className="w-full" disabled={!reason.trim()} onClick={() => submit("put", `/admin/usuarios/${user.id}/status`, { status, reason }, { onSuccess: onDone })}>Aplicar</Button>
+    </div>
+  );
+}
+
+function PromoteForm({ user, roles, onDone }: { user: U; roles: PromoRole[]; onDone: () => void }) {
+  const [role, setRole] = useState("");
+  const [reason, setReason] = useState("");
+  const selected = roles.find((r) => r.slug === role);
+  return (
+    <div className="space-y-3">
+      <Head title="Tornar membro da equipe" desc={`${user.name} (${user.email}) deixará de ser cliente e passará à equipe da loja ativa. Nome, CPF, e-mail, senha, endereços e pedidos são mantidos.`} />
+      <div><Label htmlFor="pr-role">Cargo (obrigatório)</Label>
+        <select id="pr-role" required className="mt-1.5 h-9 w-full rounded-md border border-input bg-card px-2 text-sm" value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="">Selecione um cargo</option>
+          {roles.map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}
+        </select></div>
+      {selected && (
+        <div className="rounded-lg border border-border p-3 text-xs">
+          <p className="eyebrow mb-1">Permissões do cargo {selected.name}</p>
+          <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">{selected.permissions.map((p) => <li key={p}>{p}</li>)}</ul>
+        </div>
+      )}
+      <Field id="pr-reason" label="Motivo (opcional, registrado na auditoria)" value={reason} maxLength={255} onChange={(e) => setReason(e.target.value)} />
+      <div className="flex gap-2">
+        <Button variant="ghost" className="flex-1" onClick={onDone}>Cancelar</Button>
+        <Button variant="gold" className="flex-1" disabled={!role} onClick={() => submit("put", `/admin/usuarios/${user.id}/promover`, { role, reason }, { onSuccess: onDone })}>Confirmar promoção</Button>
+      </div>
     </div>
   );
 }
